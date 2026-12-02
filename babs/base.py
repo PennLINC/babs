@@ -736,6 +736,12 @@ class BABS:
         df = pd.read_csv(self.job_status_path_abs)
         for column_name in results_status_columns:
             df[column_name] = df[column_name].astype(status_dtypes[column_name])
+        # sacct accounting columns: absent from CSVs written before they existed.
+        # Without the nullable-int cast, pandas reads a column with blanks as float
+        # and writing the frame back turns 525242368 into 525242368.0.
+        for column_name in ('max_rss', 'time_elapsed_raw'):
+            if column_name in df:
+                df[column_name] = df[column_name].astype(status_dtypes[column_name])
 
         df['has_results'] = df['has_results'].astype('boolean').fillna(False)
 

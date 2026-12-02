@@ -458,6 +458,24 @@ def test_update_submitted_job_ids_clears_previous_accounting():
     assert untouched['exit_code'] == '0:0'
 
 
+def test_submit_round_trip_keeps_accounting_integers(tmp_path):
+    """`babs submit` rewrites job_status.csv via pandas; byte counts must stay integers."""
+    from types import SimpleNamespace
+
+    from babs.base import BABS
+
+    status_csv = tmp_path / 'job_status.csv'
+    status_csv.write_text(job_status_with_accounting)
+    fake_babs = SimpleNamespace(job_status_path_abs=str(status_csv))
+    job_status_df = BABS.get_job_status_df(fake_babs)
+    job_submit_df = pd.read_csv(io.StringIO(job_submit))
+
+    written = update_submitted_job_ids(job_status_df, job_submit_df).to_csv(index=False)
+
+    untouched = next(line for line in written.splitlines() if line.startswith('sub-0001,ses-01'))
+    assert ',525242368,120,0:0' in untouched
+
+
 def test_read_yaml_timeout(tmp_path, monkeypatch):
     """Test read_yaml with filelock timeout."""
     from unittest.mock import MagicMock, patch

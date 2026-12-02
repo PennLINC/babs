@@ -92,6 +92,8 @@ status_dtypes = {
     'is_failed': 'boolean',
     'sub_id': 'str',
     'ses_id': 'str',
+    'max_rss': 'Int64',
+    'time_elapsed_raw': 'Int64',
 }
 
 
