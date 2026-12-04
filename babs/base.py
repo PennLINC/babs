@@ -15,11 +15,13 @@ import yaml
 from babs.input_datasets import InputDatasets, OutputDatasets
 from babs.scheduler import (
     request_all_job_status,
+    run_sacct,
     run_squeue,
 )
 from babs.status import (
     read_job_status_csv,
     update_from_branches,
+    update_from_sacct,
     update_from_scheduler,
     write_job_status_csv,
 )
@@ -602,6 +604,23 @@ class BABS:
         raw_squeue = ''.join(raw_squeue_parts)
         statuses = update_from_scheduler(statuses, raw_squeue)
 
+        # Update from job accounting (sacct): MaxRSS, ElapsedRaw, ExitCode.
+        # exit_code is only recorded once sacct reports a terminal state, so a
+        # populated exit_code means that job's metrics are final and it need
+        # not be queried again.
+        sacct_job_ids = sorted(
+            {
+                job.job_id
+                for job in statuses.values()
+                if job.submitted and job.job_id is not None and not job.exit_code
+            }
+        )
+        raw_sacct_parts = []
+        for jid in sacct_job_ids:
+            raw_sacct_parts.append(run_sacct(self.queue, jid))
+        raw_sacct = ''.join(raw_sacct_parts)
+        statuses = update_from_sacct(statuses, raw_sacct)
+
         # Write updated statuses
         write_job_status_csv(self.job_status_path_abs, statuses)
         return statuses
@@ -717,6 +736,12 @@ class BABS:
         df = pd.read_csv(self.job_status_path_abs)
         for column_name in results_status_columns:
             df[column_name] = df[column_name].astype(status_dtypes[column_name])
+        # sacct accounting columns: absent from CSVs written before they existed.
+        # Without the nullable-int cast, pandas reads a column with blanks as float
+        # and writing the frame back turns 525242368 into 525242368.0.
+        for column_name in ('max_rss', 'time_elapsed_raw'):
+            if column_name in df:
+                df[column_name] = df[column_name].astype(status_dtypes[column_name])
 
         df['has_results'] = df['has_results'].astype('boolean').fillna(False)
 
