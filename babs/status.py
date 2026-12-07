@@ -3,6 +3,7 @@
 import csv
 import os
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 from enum import Enum
 
@@ -53,6 +54,8 @@ class JobStatus:
     max_rss: int | None = None
     time_elapsed_raw: int | None = None
     exit_code: str = ''
+    # Final sacct State (COMPLETED, TIMEOUT, ...); empty until the job has ended
+    sacct_state: str = ''
 
     @property
     def is_failed(self) -> bool:
@@ -116,6 +119,43 @@ def job_status_counts(statuses: dict[tuple, JobStatus]) -> dict[str, int]:
     }
 
 
+# How each sacct end state reads in the `babs status` failure breakdown
+_FAILURE_REASONS = {
+    'TIMEOUT': 'timed out',
+    'OUT_OF_MEMORY': 'out of memory',
+    'FAILED': 'exited with an error',
+    'CANCELLED': 'cancelled',
+    'NODE_FAIL': 'node failure',
+    'PREEMPTED': 'preempted',
+    'BOOT_FAIL': 'node boot failure',
+    'DEADLINE': 'missed deadline',
+    'REVOKED': 'revoked',
+    # Exited 0 but no results branch was found. babs status lists the branches
+    # before it asks the scheduler, so a job that ends in between lands here
+    # until the next run.
+    'COMPLETED': 'finished, results not found yet (run `babs status` again)',
+}
+
+
+def _failure_reason(sacct_state: str) -> str:
+    if not sacct_state:
+        return 'no accounting record'
+    return _FAILURE_REASONS.get(sacct_state, sacct_state.lower())
+
+
+def failed_job_reasons(statuses: dict[tuple, JobStatus]) -> list[tuple[str, int]]:
+    """Count failed jobs by why they ended, most common first.
+
+    Returns an empty list if no failed job has a sacct state (e.g. the cluster
+    has no job accounting), so the report reads as it did before.
+    """
+    failed = [job for job in statuses.values() if job.is_failed]
+    if not any(job.sacct_state for job in failed):
+        return []
+    counts = Counter(_failure_reason(job.sacct_state) for job in failed)
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+
+
 # -- CSV I/O -----------------------------------------------------------------
 
 _CSV_COLUMNS_SUBJECT = [
@@ -135,6 +175,7 @@ _CSV_COLUMNS_SUBJECT = [
     'max_rss',
     'time_elapsed_raw',
     'exit_code',
+    'sacct_state',
 ]
 
 _CSV_COLUMNS_SESSION = [
@@ -155,6 +196,7 @@ _CSV_COLUMNS_SESSION = [
     'max_rss',
     'time_elapsed_raw',
     'exit_code',
+    'sacct_state',
 ]
 
 _STATE_TO_CSV = {
@@ -212,6 +254,7 @@ def _job_status_from_row(row: dict) -> JobStatus:
         max_rss=_parse_optional_int(row.get('max_rss', '')),
         time_elapsed_raw=_parse_optional_int(row.get('time_elapsed_raw', '')),
         exit_code=row.get('exit_code', '').strip(),
+        sacct_state=row.get('sacct_state', '').strip(),
     )
 
 
@@ -245,6 +288,7 @@ def _job_status_to_row(job: JobStatus, session_level: bool) -> dict:
         'max_rss': str(job.max_rss) if job.max_rss is not None else '',
         'time_elapsed_raw': str(job.time_elapsed_raw) if job.time_elapsed_raw is not None else '',
         'exit_code': job.exit_code,
+        'sacct_state': job.sacct_state,
     }
     if session_level:
         row['ses_id'] = job.ses_id or ''
@@ -421,7 +465,7 @@ def update_from_sacct(
     Parses sacct output (pipe-delimited:
     ``JobID|MaxRSS|ElapsedRaw|ExitCode|State``), joins with existing
     statuses via (job_id, task_id), and updates the ``max_rss``,
-    ``time_elapsed_raw``, and ``exit_code`` fields.
+    ``time_elapsed_raw``, ``exit_code`` and ``sacct_state`` fields.
 
     sacct reports one row per job step for an array task (e.g.
     ``<job_id>_<task_id>``, ``<job_id>_<task_id>.batch``, and
@@ -436,10 +480,11 @@ def update_from_sacct(
     plugin ships a step's memory statistics to slurmdbd at step completion, so
     sacct has nothing for a running step (``sstat`` is the live view). And
     sacct reports ``ExitCode`` as ``0:0`` while a job is still running, so
-    ``exit_code`` is recorded only once ``State`` is terminal (COMPLETED,
-    FAILED, TIMEOUT, ...). A populated ``exit_code`` therefore means the
-    accounting for that job is final, which is what the caller uses to stop
-    re-querying it.
+    ``exit_code`` and ``sacct_state`` are recorded only once ``State`` is
+    terminal (COMPLETED, FAILED, TIMEOUT, ...). A populated ``sacct_state``
+    therefore means the accounting for that job is final, which is what the
+    caller uses to stop re-querying it. Use ``sacct_state`` to tell outcomes
+    apart: a timed-out or cancelled job also reports ``ExitCode`` ``0:0``.
 
     ``time_used`` comes from squeue, which stops listing a job once it ends,
     so its last value is whatever the final refresh before the end caught.
@@ -468,7 +513,13 @@ def update_from_sacct(
 
         record = sacct_by_id.setdefault(
             (job_id, task_id),
-            {'max_rss': None, 'elapsed_raw': None, 'exit_code': '', 'time_used': ''},
+            {
+                'max_rss': None,
+                'elapsed_raw': None,
+                'exit_code': '',
+                'sacct_state': '',
+                'time_used': '',
+            },
         )
         # run_sacct passes --noconvert, so MaxRSS is a plain byte count.
         max_rss = max_rss.strip()
@@ -483,6 +534,7 @@ def update_from_sacct(
             state_word = state.strip().split(' ')[0]
             exit_code = exit_code.strip()
             if state_word in _SACCT_TERMINAL_STATES:
+                record['sacct_state'] = state_word
                 if exit_code:
                     record['exit_code'] = exit_code
                 if record['elapsed_raw'] is not None:
@@ -509,6 +561,7 @@ def update_from_sacct(
                     else job.time_elapsed_raw
                 ),
                 exit_code=record['exit_code'] or job.exit_code,
+                sacct_state=record['sacct_state'] or job.sacct_state,
                 time_used=record['time_used'] or job.time_used,
             )
         else:

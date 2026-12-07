@@ -575,8 +575,8 @@ def update_submitted_job_ids(results_df, submitted_df):
     merged.drop(columns=['job_id_batch', 'task_id_batch'], inplace=True)
     merged.loc[updated_mask, 'submitted'] = True
     # A fresh submission has no accounting yet; clear the previous attempt's
-    # metrics so a stale exit_code cannot pass for this job's final one.
-    for column in ('max_rss', 'time_elapsed_raw', 'exit_code'):
+    # metrics so a stale sacct_state cannot pass for this job's final one.
+    for column in ('max_rss', 'time_elapsed_raw', 'exit_code', 'sacct_state'):
         if column in merged:
             merged.loc[updated_mask, column] = None
     return merged

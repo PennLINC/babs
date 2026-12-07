@@ -604,15 +604,15 @@ class BABS:
         raw_squeue = ''.join(raw_squeue_parts)
         statuses = update_from_scheduler(statuses, raw_squeue)
 
-        # Update from job accounting (sacct): MaxRSS, ElapsedRaw, ExitCode.
-        # exit_code is only recorded once sacct reports a terminal state, so a
-        # populated exit_code means that job's metrics are final and it need
+        # Update from job accounting (sacct): MaxRSS, ElapsedRaw, ExitCode, State.
+        # sacct_state is only recorded once sacct reports a terminal state, so a
+        # populated sacct_state means that job's metrics are final and it need
         # not be queried again.
         sacct_job_ids = sorted(
             {
                 job.job_id
                 for job in statuses.values()
-                if job.submitted and job.job_id is not None and not job.exit_code
+                if job.submitted and job.job_id is not None and not job.sacct_state
             }
         )
         raw_sacct_parts = []

@@ -7,7 +7,7 @@ from io import StringIO
 import pandas as pd
 import yaml
 
-from babs.status import job_status_counts
+from babs.status import failed_job_reasons, job_status_counts
 from babs.utils import get_username, scheduler_status_columns, status_dtypes
 
 
@@ -393,6 +393,7 @@ def report_job_status(statuses, analysis_path):
             total_completing=counts['completing'],
             total_configuring=counts['configuring'],
             total_failed=counts['failed'],
+            failed_reasons=failed_job_reasons(statuses),
             log_path=op.join(analysis_path, 'logs'),
         )
     )

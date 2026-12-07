@@ -1,6 +1,7 @@
 """Tests for babs.status — data model, CSV I/O, and update logic."""
 
 import os
+from dataclasses import replace
 
 import pytest
 
@@ -156,6 +157,7 @@ class TestCSVRoundTrip:
                 max_rss=525242368,
                 time_elapsed_raw=5400,
                 exit_code='0:0',
+                sacct_state='COMPLETED',
             ),
         }
         path = str(tmp_path / 'job_status.csv')
@@ -166,6 +168,7 @@ class TestCSVRoundTrip:
         assert job.max_rss == 525242368
         assert job.time_elapsed_raw == 5400
         assert job.exit_code == '0:0'
+        assert job.sacct_state == 'COMPLETED'
 
     def test_round_trip_session_level(self, tmp_path):
         original = {
@@ -590,6 +593,33 @@ class TestUpdateFromSacct:
 
         assert updated[('sub-02',)].exit_code == '0:0'
         assert updated[('sub-02',)].time_elapsed_raw == 40
+        assert updated[('sub-02',)].sacct_state == 'CANCELLED'
+
+    @pytest.mark.parametrize(
+        ('raw', 'expected_state'),
+        [
+            # Real sacct output: timeouts and cancels report 0:0 too, the signal
+            # only shows on the .batch step
+            ('100_2||87|0:0|TIMEOUT\n100_2.batch|8613888|87|0:15|CANCELLED\n', 'TIMEOUT'),
+            ('100_2||3|0:0|CANCELLED by 0\n100_2.batch||3|0:15|CANCELLED\n', 'CANCELLED'),
+            ('100_2||6|3:0|FAILED\n100_2.batch||6|3:0|FAILED\n', 'FAILED'),
+            (
+                '100_2||50|0:125|OUT_OF_MEMORY\n100_2.batch||50|0:125|OUT_OF_MEMORY\n',
+                'OUT_OF_MEMORY',
+            ),
+            ('100_2||8|0:0|COMPLETED\n100_2.batch||8|0:0|COMPLETED\n', 'COMPLETED'),
+        ],
+    )
+    def test_sacct_state_tells_outcomes_apart(self, raw, expected_state):
+        updated = update_from_sacct(self._submitted_statuses(), raw)
+
+        assert updated[('sub-02',)].sacct_state == expected_state
+
+    def test_running_job_has_no_sacct_state(self):
+        raw = '100_2||19|0:0|RUNNING\n100_2.batch|4194304|19|0:0|RUNNING\n'
+        updated = update_from_sacct(self._submitted_statuses(), raw)
+
+        assert updated[('sub-02',)].sacct_state == ''
 
 
 # -- create_initial_statuses ---------------------------------------------------
@@ -779,6 +809,35 @@ class TestReportJobStatus:
         assert '1 job(s) are pending' in out
         assert '1 job(s) are running' in out
         assert '1 job(s) failed' in out
+
+    def _failed(self, sacct_state):
+        return replace(self._make(SchedulerState.DONE), sacct_state=sacct_state)
+
+    def test_failed_jobs_broken_down_by_reason(self, capsys):
+        statuses = {
+            ('sub-01',): self._failed('TIMEOUT'),
+            ('sub-02',): self._failed('TIMEOUT'),
+            ('sub-03',): self._failed('COMPLETED'),
+            ('sub-04',): self._failed(''),
+            ('sub-05',): self._make(SchedulerState.DONE, has_results=True),
+        }
+        report_job_status(statuses, '/fake/analysis')
+        out = capsys.readouterr().out
+        # most common first, ties alphabetical
+        expected = (
+            '4 job(s) failed.\n'
+            '    2 timed out\n'
+            '    1 finished, results not found yet (run `babs status` again)\n'
+            '    1 no accounting record\n'
+        )
+        assert expected in out
+
+    def test_no_breakdown_without_sacct(self, capsys):
+        # no job accounting on the cluster: the report reads as before
+        statuses = {('sub-01',): self._failed(''), ('sub-02',): self._failed('')}
+        report_job_status(statuses, '/fake/analysis')
+        out = capsys.readouterr().out
+        assert '2 job(s) failed.\n\nAll log files' in out
 
     def test_all_done(self, capsys):
         statuses = {
