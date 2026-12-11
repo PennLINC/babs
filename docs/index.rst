@@ -1,4 +1,5 @@
 .. include:: ../README.rst
+   :start-after: the sidebar already shows the logo.
 .. include:: links.rst
 
 Documentation
