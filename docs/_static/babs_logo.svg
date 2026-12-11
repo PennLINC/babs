@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <title>BABS</title>
+  <rect x="12" y="12" width="216" height="216" fill="#ffffff"/>
+  <g fill="none" stroke="#111111" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104 12 H228 V228 H12 V50" stroke-width="8"/>
+    <g stroke-width="5">
+      <circle cx="40" cy="130" r="9"/>
+      <path d="M49 130 L96 76 M49 130 L96 112 M49 130 L96 148 M49 130 L96 184"/>
+      <rect x="96" y="66" width="20" height="20" rx="3"/>
+      <rect x="96" y="102" width="20" height="20" rx="3"/>
+      <rect x="96" y="138" width="20" height="20" rx="3"/>
+      <rect x="96" y="174" width="20" height="20" rx="3"/>
+      <path d="M116 76 L160 131 M116 112 L160 131 M116 148 L160 131 M116 184 L160 131"/>
+      <ellipse cx="182" cy="112" rx="22" ry="7"/>
+      <path d="M160 112 V150 C160 160 204 160 204 150 V112"/>
+      <path d="M160 131 C160 141 204 141 204 131"/>
+    </g>
+  </g>
+  <text x="12" y="38" fill="#111111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="32" font-weight="700">BABS</text>
+</svg>

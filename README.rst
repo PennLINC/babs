@@ -1,3 +1,9 @@
+.. image:: https://raw.githubusercontent.com/PennLINC/babs/main/docs/_static/babs_logo.svg
+  :alt: BABS logo
+  :width: 200
+
+..
+   The docs include this file from here down; the sidebar already shows the logo.
 
 BABS: BIDS App Bootstrap
 ========================
