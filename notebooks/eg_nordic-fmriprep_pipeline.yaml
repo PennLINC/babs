@@ -9,7 +9,6 @@ input_datasets:
     is_zipped: false
     origin_url: "/path/to/BIDS"
     path_in_babs: sourcedata/rawbids
-    unzipped_path_containing_subject_dirs: sourcedata/rawbids
 
 # Pipeline configuration - ordered list of BIDS app steps
 pipeline:

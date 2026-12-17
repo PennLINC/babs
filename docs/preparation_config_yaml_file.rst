@@ -97,9 +97,9 @@ Example section **input_datasets**
             is_zipped: false
             origin_url: "/path/to/BIDS"
             path_in_babs: sourcedata/rawbids
-        FreeSurfer:
+        freesurfer:
             required_files:
-                - "*freesuefer*.zip"
+                - "*freesurfer*.zip"
             is_zipped: true
             origin_url: "/path/to/FreeSurfer"
             unzipped_path_containing_subject_dirs: "freesurfer"
@@ -114,23 +114,17 @@ Previously, the commandline to use something like this would have required::
 You can see that the dataset names are specified as ``BIDS`` and ``freesurfer``
 in the yaml file such that the name is the key and the path to the dataset is in ``origin_url``.
 
-.. note::
-    Some older BIDS Apps may not find any data under ``sourcedata/``.
-    Many BIDS Apps read their input with `PyBIDS <https://bids-standard.github.io/pybids/>`_,
-    and are set up to skip any ``sourcedata`` folder inside the input dataset.
-    With PyBIDS older than 0.15.2, some ways of setting this up also skip an input dataset
-    that is itself stored under ``sourcedata/``, so the BIDS App sees it as empty.
+``required_files`` is currently not implemented but will be soon.
+This section is defined per input.
 
-    The version that matters is the one inside the BIDS App's container, not one installed with BABS.
-    To check it, run::
+.. note::
+    If an older BIDS App reports that it found no subjects or no T1w images,
+    although they are in the input dataset, check the PyBIDS version in the app's container::
 
         singularity exec /path/to/container.sif python -c "import bids; print(bids.__version__)"
 
-    If it is older than 0.15.2 and the BIDS App reports that it found no subjects or no data,
-    use a path without ``sourcedata`` in it, such as ``path_in_babs: inputs/data/BIDS``.
-
-``required_files`` is currently not implemented but will be soon.
-This section is defined per input.
+    Versions before 0.15.2 can skip a dataset stored under ``sourcedata/``.
+    In that case, use another location, such as ``path_in_babs: inputs/data/BIDS``.
 
 Section ``singularity_args``
 ============================

@@ -511,7 +511,6 @@ class BABSBootstrap(BABS):
 
         print('\nFinal steps...')
         # No need to keep the input dataset(s):
-        #   old version: datalad uninstall -r --nocheck inputs/data
         print("DataLad dropping input dataset's contents...")
         for in_ds in self.input_datasets:
             _ = self.analysis_datalad_handle.drop(

@@ -242,22 +242,22 @@ def mock_read_yaml(path, use_filelock=False):
         return yaml.safe_load(file)
 
 
-def test_check_setup_custom_path_in_babs(babs_project_subjectlevel_study_layout, monkeypatch):
-    """check-setup validates input datasets at their configured `path_in_babs`.
+def test_check_setup_legacy_path_in_babs(babs_project_subjectlevel_legacy_layout, monkeypatch):
+    """check-setup passes for a project with its input dataset at `inputs/data/BIDS`.
 
-    Regression test for #325: the input dataset is cloned to `sourcedata/BIDS`
-    (as in the BIDS-study layout) and there is no `inputs/data` folder at all,
-    so a hardcoded probe of `inputs/data` would fail with FileNotFoundError.
+    Existing projects use this older location. The other tests in this file use
+    `sourcedata/rawbids`, where there is no `inputs/data` folder at all, so they
+    would catch a hardcoded probe of `inputs/data` (see #325).
     """
-    project_root = babs_project_subjectlevel_study_layout
+    project_root = babs_project_subjectlevel_legacy_layout
     analysis_path = project_root / 'analysis'
-    assert op.exists(analysis_path / 'sourcedata' / 'BIDS' / '.datalad' / 'config')
-    assert not op.exists(analysis_path / 'inputs')
+    assert op.exists(analysis_path / 'inputs' / 'data' / 'BIDS' / '.datalad' / 'config')
+    assert not op.exists(analysis_path / 'sourcedata')
 
     monkeypatch.setattr('babs.check_setup.read_yaml', mock_read_yaml)
     babs_proj = BABSCheckSetup(project_root)
     babs_proj.wtf_key_info()
-    assert babs_proj.input_datasets['BIDS'].path_in_babs == 'sourcedata/BIDS'
+    assert babs_proj.input_datasets['BIDS'].path_in_babs == 'inputs/data/BIDS'
 
     # Should pass: the input dataset is found at its configured path.
     babs_proj.babs_check_setup(submit_a_test_job=False)

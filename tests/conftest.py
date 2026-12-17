@@ -289,8 +289,8 @@ def update_yaml_for_run(
     path_in_babs_updates : dict or None
         A dictionary mapping input dataset name to a new `path_in_babs`,
         i.e. where the dataset is cloned relative to the `analysis` folder.
-        Used to test non-default layouts (e.g. the BIDS-study layout's
-        `sourcedata/<name>`).
+        Used to test layouts other than the one in the yaml file
+        (e.g. the older `inputs/data/BIDS`).
 
     Returns
     -------
@@ -478,13 +478,13 @@ def babs_project_subjectlevel(
 
 
 @pytest.fixture
-def babs_project_subjectlevel_study_layout(
+def babs_project_subjectlevel_legacy_layout(
     tmp_path_factory, templateflow_home, simbids_container_ds, bids_data_singlesession
 ):
-    """A subject-level project whose input dataset is cloned to `sourcedata/BIDS`.
+    """A subject-level project whose input dataset is cloned to `inputs/data/BIDS`.
 
-    This mirrors the BIDS-study layout, where there is no `inputs/data` folder
-    at all (see #325).
+    The example configs used this location before `sourcedata/rawbids`, so
+    existing projects still have it and must keep working.
     """
     return get_babs_project(
         tmp_path_factory,
@@ -493,7 +493,7 @@ def babs_project_subjectlevel_study_layout(
         bids_data_singlesession,
         'subject',
         return_path=True,
-        path_in_babs='sourcedata/BIDS',
+        path_in_babs='inputs/data/BIDS',
     )
 
 
