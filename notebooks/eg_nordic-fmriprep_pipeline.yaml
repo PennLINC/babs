@@ -8,8 +8,7 @@ input_datasets:
       - "anat/*_T1w.nii*"
     is_zipped: false
     origin_url: "/path/to/BIDS"
-    path_in_babs: inputs/data/BIDS
-    unzipped_path_containing_subject_dirs: inputs/data/BIDS
+    path_in_babs: sourcedata/rawbids
 
 # Pipeline configuration - ordered list of BIDS app steps
 pipeline:
@@ -23,7 +22,7 @@ pipeline:
     inter_step_cmds: |
       # Delete rec-nonordic files (original data with new names)
       echo "Deleting rec-nonordic files (original data)..."
-      find "${PWD}/inputs/data/BIDS" -name "*rec-nonordic*" -delete
+      find "${PWD}/sourcedata/rawbids" -name "*rec-nonordic*" -delete
       echo "Original data with rec-nonordic entity removed"
 
   # Step 2: fMRIPrep (uses cleaned nordic output as input)

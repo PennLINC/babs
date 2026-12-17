@@ -66,7 +66,7 @@ For very large projects, this can add a lot of zip files and possible make runni
 ..  code-block:: console
 
     $ ls analysis/
-    CHANGELOG.md  README.md  code  containers  inputs  logs  sub-0001_fmriprep_anat-24-1-1.zip  sub-0002_fmriprep_anat-24-1-1.zip
+    CHANGELOG.md  README.md  code  containers  logs  sourcedata  sub-0001_fmriprep_anat-24-1-1.zip  sub-0002_fmriprep_anat-24-1-1.zip
 
     $ babs status
     Job status:

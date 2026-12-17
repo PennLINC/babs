@@ -84,9 +84,8 @@ class BABSCheckSetup(BABS):
         print('\nChecking input dataset(s)...')
         # check that at least one input dataset is configured.
         # Do not probe a hardcoded directory here: each input dataset is cloned
-        # to its configured `path_in_babs` (e.g. `sourcedata/BIDS` for the
-        # BIDS-study layout), and the per-dataset loop below validates those
-        # actual paths.
+        # to its configured `path_in_babs` (e.g. `sourcedata/rawbids`), and the
+        # per-dataset loop below validates those actual paths.
         if not self.input_datasets:
             raise ValueError(
                 'There is no input dataset in this BABS project!'

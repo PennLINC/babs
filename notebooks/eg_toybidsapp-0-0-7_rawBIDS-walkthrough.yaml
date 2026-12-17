@@ -5,7 +5,7 @@ input_datasets:
     BIDS:
         is_zipped: false
         origin_url: "/path/to/BIDS"
-        path_in_babs: inputs/data/BIDS
+        path_in_babs: sourcedata/rawbids
 
 imported_files:
     - original_path: "/imported_file.txt"

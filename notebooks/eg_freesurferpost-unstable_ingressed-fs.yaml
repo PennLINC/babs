@@ -12,12 +12,12 @@
 
 # Define the input datasets
 input_datasets:
-    FreeSurfer:
+    fmriprep_anat:
         required_files:
-            - "*freesurfer*.zip"
+            - "*fmriprep_anat*.zip"
         is_zipped: true
-        origin_url: "/path/to/FreeSurfer"
-        path_in_babs: inputs/data/freesurfer
+        origin_url: "/path/to/fmriprep_anat" # zipped results of fMRIPrep `--anat-only`, which include FreeSurfer results
+        path_in_babs: sourcedata/fmriprep_anat
 
 bids_app_args:
     $SUBJECT_SELECTION_FLAG: "--participant-label"
@@ -25,7 +25,7 @@ bids_app_args:
     -w: "$BABS_TMPDIR"
     --stop-on-first-crash: ""
     --fs-license-file: "/path/to/FreeSurfer/license.txt" # [FIX ME] path to FreeSurfer license file
-    --fs-subjects-dir: '"$PWD"/inputs/data/fmriprep_anat/fmriprep_anat/sourcedata/freesurfer' #replace with path to your freesurfer results from fmriprep_anat
+    --fs-subjects-dir: '"$PWD"/sourcedata/fmriprep_anat/fmriprep_anat/sourcedata/freesurfer' # FreeSurfer results inside the unzipped fmriprep_anat
 
 # Arguments that are passed directly to singularity/apptainer:
 singularity_args:

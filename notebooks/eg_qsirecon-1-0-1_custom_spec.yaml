@@ -17,7 +17,7 @@ input_datasets:
             - "*_qsiprep*.zip"
         is_zipped: true
         origin_url: "/path/to/qsiprep"
-        path_in_babs: inputs/data/qsiprep
+        path_in_babs: sourcedata/qsiprep
         unzipped_path_containing_subject_dirs: "qsiprep"
 
 # Files to be copied into the datalad dataset:
