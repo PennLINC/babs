@@ -415,8 +415,8 @@ def get_babs_project(
     Parameters
     ----------
     path_in_babs : str or None
-        If given, clone the `BIDS` input dataset to this path (relative to the
-        `analysis` folder) instead of the default `inputs/data/BIDS`.
+        Where to clone the `BIDS` input dataset, relative to the `analysis` folder.
+        If None, use the location set in `config_simbids.yaml` (`sourcedata/rawbids`).
     """
 
     from babs.bootstrap import BABSBootstrap

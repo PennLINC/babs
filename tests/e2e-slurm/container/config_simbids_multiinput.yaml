@@ -4,11 +4,11 @@ input_datasets:
             - "anat/*_T1w.nii*"
         is_zipped: false
         origin_url: "/test-temp/simbids"
-        path_in_babs: inputs/data/BIDS
+        path_in_babs: sourcedata/rawbids
     fmriprep_anat:
         is_zipped: true
         origin_url: "ria+file:///test-temp/test_project/output_ria#~data"
-        path_in_babs: inputs/data/fmriprep_anat
+        path_in_babs: sourcedata/fmriprep_anat
 
 bids_app_args:
     --bids-app: "fmriprep"

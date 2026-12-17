@@ -8,7 +8,7 @@ input_datasets:
   BIDS:
       is_zipped: false
       origin_url: "/path/to/BIDS"
-      path_in_babs: inputs/data/BIDS
+      path_in_babs: sourcedata/rawbids
 container:
   name: toybidsapp-0-0-7
   path_in: /cbica/projects/BABS/babs_demo/toybidsapp-container

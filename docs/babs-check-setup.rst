@@ -49,8 +49,8 @@ In details,
 
     # Remove input dataset(s) one by one:
     datalad remove -d <path_in_babs>   # replace `<path_in_babs>` with each input dataset's `path_in_babs`
-    #   (as recorded in `code/babs_proj_config.yaml`; e.g., `inputs/data/BIDS` by default,
-    #   or `sourcedata/BIDS` for the BIDS-study layout)
+    #   (as recorded in `code/babs_proj_config.yaml`; e.g., `sourcedata/rawbids`,
+    #   or `inputs/data/BIDS` in projects that used the older example configs)
     # repeat above step until all input datasets have been removed.
     # if above command leads to "drop impossible" due to modified content, add `--reckless modification` at the end
 

@@ -18,14 +18,14 @@ input_datasets:
         is_zipped: true
         origin_url: "/path/to/qsiprep"
         unzipped_path_containing_subject_dirs: "qsiprep"
-        path_in_babs: inputs/data/qsiprep
+        path_in_babs: sourcedata/qsiprep
     FreeSurfer:
         required_files:
             - "*freesuefer*.zip"
         is_zipped: true
         origin_url: "/path/to/FreeSurfer"
         unzipped_path_containing_subject_dirs: "freesurfer"
-        path_in_babs: inputs/data/freesurfer
+        path_in_babs: sourcedata/freesurfer
 
 # Arguments in `singularity run`:
 bids_app_args:

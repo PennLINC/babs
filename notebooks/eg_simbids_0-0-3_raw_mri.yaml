@@ -39,4 +39,4 @@ input_datasets:
             - "anat/*_T1w.nii*"
         is_zipped: false
         origin_url: "/cbica/home/cieslakm/babs_demo/simbids"
-        path_in_babs: inputs/data/BIDS
+        path_in_babs: sourcedata/rawbids

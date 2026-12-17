@@ -96,14 +96,14 @@ Example section **input_datasets**
                 - "anat/*_T1w.nii*"
             is_zipped: false
             origin_url: "/path/to/BIDS"
-            path_in_babs: inputs/data/BIDS
+            path_in_babs: sourcedata/rawbids
         FreeSurfer:
             required_files:
                 - "*freesuefer*.zip"
             is_zipped: true
             origin_url: "/path/to/FreeSurfer"
             unzipped_path_containing_subject_dirs: "freesurfer"
-            path_in_babs: inputs/data/freesurfer
+            path_in_babs: sourcedata/freesurfer
 
 This example shows two input datasets:
 one is a raw BIDS dataset, and the other is a zipped FreeSurfer results from another BABS project.
@@ -113,6 +113,21 @@ Previously, the commandline to use something like this would have required::
 
 You can see that the dataset names are specified as ``BIDS`` and ``freesurfer``
 in the yaml file such that the name is the key and the path to the dataset is in ``origin_url``.
+
+.. note::
+    Some older BIDS Apps may not find any data under ``sourcedata/``.
+    Many BIDS Apps read their input with `PyBIDS <https://bids-standard.github.io/pybids/>`_,
+    and are set up to skip any ``sourcedata`` folder inside the input dataset.
+    With PyBIDS older than 0.15.2, some ways of setting this up also skip an input dataset
+    that is itself stored under ``sourcedata/``, so the BIDS App sees it as empty.
+
+    The version that matters is the one inside the BIDS App's container, not one installed with BABS.
+    To check it, run::
+
+        singularity exec /path/to/container.sif python -c "import bids; print(bids.__version__)"
+
+    If it is older than 0.15.2 and the BIDS App reports that it found no subjects or no data,
+    use a path without ``sourcedata`` in it, such as ``path_in_babs: inputs/data/BIDS``.
 
 ``required_files`` is currently not implemented but will be soon.
 This section is defined per input.
@@ -200,7 +215,7 @@ This section will be turned into commands (here also showing the Singularity run
             -B /path/to/freesurfer/license.txt:/SGLR/FREESURFER_HOME/license.txt \
             --env TEMPLATEFLOW_HOME=/SGLR/TEMPLATEFLOW_HOME \
             containers/.datalad/environments/fmriprep-20-2-3/image \
-                inputs/data/BIDS \
+                sourcedata/rawbids \
                 outputs \
                 participant \
                 -w ${PWD}/.git/tmp/wkdir \
@@ -845,14 +860,14 @@ Example — also stage a specific shared file the inheritance grab won't reach:
         BIDS:
             is_zipped: false
             origin_url: "/path/to/BIDS"
-            path_in_babs: inputs/data/BIDS
+            path_in_babs: sourcedata/rawbids
             common_paths:
                 - "sourcedata/NIDM/nidm.ttl"
 
 Notes:
 
 * Paths are relative to the input dataset root (e.g., ``"sourcedata/NIDM/nidm.ttl"``
-  not ``"inputs/data/BIDS/sourcedata/NIDM/nidm.ttl"``).
+  not ``"sourcedata/rawbids/sourcedata/NIDM/nidm.ttl"``).
 * Each path is retrieved individually with ``datalad get -n`` so you can track
   exactly which files are fetched in the job log.
 * This field has no effect on zipped input datasets.

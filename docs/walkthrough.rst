@@ -396,7 +396,7 @@ The command below can be found in the printed messages from ``babs init``:
         --containall \
         --writable-tmpfs \
         "containers/images/bids/bids-simbids--0.0.3.sif" \
-            "${PWD}/inputs/data/BIDS" \
+            "${PWD}/sourcedata/rawbids" \
             "${PWD}/outputs/fmriprep_anat" \
             participant \
             --bids-app fmriprep \
@@ -455,10 +455,10 @@ the generated directives would be:
         │   │   ├── submit_job_template.yaml
         │   │   └── processing_inclusion.csv
         │   ├── containers
-        │   ├── inputs
-        │   │   └── data
         │   ├── logs
-        │   └── README.md
+        │   ├── README.md
+        │   └── sourcedata
+        │       └── rawbids
         ├── input_ria
         │   ├── 05e
         │   │   └── 1e2ab-c974-48c4-91f6-ce57d5f5ad25
@@ -473,7 +473,7 @@ the generated directives would be:
             └── ria-layout-version
 
     Here, ``analysis`` is a DataLad dataset that includes generated scripts in ``code/``,
-    a cloned container DataLad dataset ``containers/``, and a cloned input dataset in ``inputs/data``.
+    a cloned container DataLad dataset ``containers/``, and a cloned input dataset in ``sourcedata/rawbids``.
     Input and output RIA stores (``input_ria`` and ``output_ria``) are
     DataLad siblings of the ``analysis`` dataset.
     When running jobs, inputs are cloned from input RIA store,
@@ -694,8 +694,8 @@ You'll see:
 
 ..  code-block:: console
 
-    CHANGELOG.md  inputs/					 sub-0001_ses-02_fmriprep_anat-25-0-0.zip@
-    code/	      README.md					 sub-0002_ses-01_fmriprep_anat-25-0-0.zip@
+    CHANGELOG.md  README.md					 sub-0001_ses-02_fmriprep_anat-25-0-0.zip@
+    code/	      sourcedata/				 sub-0002_ses-01_fmriprep_anat-25-0-0.zip@
     containers/   sub-0001_ses-01_fmriprep_anat-25-0-0.zip@
 
 
