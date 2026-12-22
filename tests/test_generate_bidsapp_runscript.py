@@ -233,7 +233,7 @@ def test_session_selection_flag_only_at_session_level(processing_level, tmp_path
     )
 
     if processing_level == 'session':
-        assert '--session-label "$sesid"' in script_content
+        assert '--session-label "${sesid#ses-}"' in script_content
     else:
         assert '--session-label' not in script_content
 
@@ -241,6 +241,67 @@ def test_session_selection_flag_only_at_session_level(processing_level, tmp_path
     out_fn.write_text(script_content)
     passed, status = run_shellcheck(str(out_fn))
     assert passed, status
+
+
+@pytest.mark.parametrize('pipeline', [False, True])
+@pytest.mark.parametrize('processing_level', ['subject', 'session'])
+def test_labels_are_passed_without_prefix(processing_level, pipeline, tmp_path):
+    """The app receives `01` and `1`, not `sub-01` and `ses-1`.
+
+    The `singularity run` command is executed against a stub that prints its arguments,
+    to check what the app receives rather than how the script spells it.
+    """
+    config = read_yaml(NOTEBOOKS_DIR / 'eg_toybidsapp-0-0-7_rawBIDS-walkthrough.yaml')
+    bids_app_args = {**config['bids_app_args'], '$SESSION_SELECTION_FLAG': '--session-label'}
+    if pipeline:
+        script_content = generate_pipeline_runscript(
+            [
+                {
+                    'container_name': 'toybidsapp',
+                    'config': {**config, 'bids_app_args': bids_app_args},
+                }
+            ],
+            processing_level,
+            input_datasets_prep,
+            final_zip_foldernames=config['zip_foldernames'],
+        )
+    else:
+        _, bids_app_output_dir = app_output_settings_from_config(config)
+        script_content = generate_bidsapp_runscript(
+            input_datasets_prep,
+            processing_level,
+            container_name='toybidsapp',
+            relative_container_path='containers/.datalad/containers/toybidsapp/image',
+            bids_app_output_dir=bids_app_output_dir,
+            dict_zip_foldernames=config['zip_foldernames'],
+            bids_app_args=bids_app_args,
+            singularity_args=config['singularity_args'],
+        )
+
+    # the command runs from `singularity run \` through the first line that is not continued
+    lines = script_content.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.endswith('singularity run \\'))
+    end = next(i for i in range(start, len(lines)) if not lines[i].endswith('\\'))
+    command = '\n'.join(lines[start : end + 1])
+
+    env = {'subid': 'sub-01', 'runner': '', 'PATH': os.environ['PATH']}
+    if processing_level == 'session':
+        env['sesid'] = 'ses-1'
+    result = subprocess.run(
+        ['bash', '-c', f'set -eu\nsingularity() {{ printf "%s\\n" "$@"; }}\n{command}'],
+        cwd=tmp_path,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    args = result.stdout.splitlines()
+
+    assert args[args.index('--participant-label') + 1] == '01'
+    if processing_level == 'session':
+        assert args[args.index('--session-label') + 1] == '1'
+    else:
+        assert '--session-label' not in args
 
 
 def run_shellcheck(script_path):

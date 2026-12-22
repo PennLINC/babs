@@ -79,7 +79,7 @@ singularity run \
         {{ bids_app_arg }} \
 {% endif %}
 {% endfor %}
-        {{ step['subject_selection_flag'] }} "${subid}"
+        {{ step['subject_selection_flag'] }} "${subid#sub-}"
 
 {% if step.get('inter_step_cmds') %}
 {{ step['inter_step_cmds'] }}

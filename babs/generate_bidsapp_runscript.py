@@ -230,7 +230,7 @@ def bids_app_args_from_config(bids_app_args, input_datasets, processing_level):
         elif key == '$SESSION_SELECTION_FLAG':
             # Only include session flag when processing at session level
             if processing_level == 'session':
-                cmds.append(f'{value} "$sesid"')
+                cmds.append(f'{value} "${{sesid#ses-}}"')
 
         else:  # check on values:
             if value in ('', None, 'Null', 'NULL'):  # a flag, without value
@@ -298,7 +298,7 @@ def bids_app_args_from_config_pipeline(bids_app_args, input_datasets, processing
         elif key == '$SESSION_SELECTION_FLAG':
             # Only include session flag when processing at session level
             if processing_level == 'session':
-                cmds.append(f'{value} "$sesid"')
+                cmds.append(f'{value} "${{sesid#ses-}}"')
 
         else:  # check on values:
             if value in ('', None, 'Null', 'NULL'):  # a flag, without value

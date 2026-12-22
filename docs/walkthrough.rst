@@ -403,7 +403,7 @@ The command below can be found in the printed messages from ``babs init``:
             --stop-on-first-crash \
             -vv \
             --anat-only \
-            --participant-label "${subid}"
+            --participant-label "${subid#sub-}"
 
 
 

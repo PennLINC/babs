@@ -222,7 +222,7 @@ This section will be turned into commands (here also showing the Singularity run
                 --cifti-output 91k \
                 -v -v \
                 --bids-filter-file "${filterfile}" \
-                --participant-label "${subid}"
+                --participant-label "${subid#sub-}"
 
 
 Basics - Manual of writing section ``bids_app_args``
@@ -237,6 +237,10 @@ Basics - Manual of writing section ``bids_app_args``
       Make sure you do NOT include these named arguments, as they've already been handled by BABS:
 
         * ``--participant-label``
+
+            * BABS passes the label without the ``sub-`` prefix (``01``, not ``sub-01``), as the BIDS Apps
+              specification asks. The label passed with ``$SESSION_SELECTION_FLAG`` likewise has no ``ses-``.
+
         * ``--bids-filter-file``
 
             * See below :ref:`advanced_manual_singularity_run` --> bullet point regarding
