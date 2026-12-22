@@ -86,7 +86,7 @@ ${runner} singularity run \
         {{ bids_app_arg }} \
 {% endif %}
 {% endfor %}
-        {{ subject_selection_flag }} "${subid}"
+        {{ subject_selection_flag }} "${subid#sub-}"
 
 if [ -n "${runner}" ]; then
     # The app succeeded: copy this job's duct records next to its output so they
